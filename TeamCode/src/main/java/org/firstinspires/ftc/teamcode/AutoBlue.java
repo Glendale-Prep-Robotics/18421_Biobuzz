@@ -18,10 +18,13 @@ public final class AutoBlue extends LinearOpMode {
     Pose2d blueStartingPosition = new Pose2d(-55,24.5,Math.toRadians(0));
 
     Vector2d blueShootingPosition = new Vector2d(-32.5,43.5);
-    Vector2d blueGarden = new Vector2d (-57,43.5);//new Pose2d(-59, 63, Math.toRadians(180));
+    //Vector2d blueGarden = new Vector2d (-57,43.5);//new Pose2d(-59, 63, Math.toRadians(180));
+    Vector2d beforeBlueGarden = new Vector2d (-65,45);//new Pose2d(-59, 63, Math.toRadians(180));
+    Vector2d blueGarden = new Vector2d(-65, 64);
     double collectToGardenY = 86.5; // park with spline 315 tangent to 0 tangent then move to park in Yr
-    Vector2d blueAcrossField = new Vector2d(30, 43.5);
-    Vector2d blueToPark = new Vector2d(37, 65);
+    Vector2d blueAcrossField = new Vector2d(38, 38);
+    Vector2d blueToShootingAction2 = new Vector2d(38,15);
+    Vector2d blueToPark = new Vector2d(38, 62);
 
     Robot r;
 
@@ -36,19 +39,30 @@ public final class AutoBlue extends LinearOpMode {
                 .waitSeconds(1) //remove for time?
                 .endTrajectory();
 
-        TrajectoryActionBuilder goingToGarden = blueToShootingPosition.fresh()
+        TrajectoryActionBuilder beforeBlueGarden =blueToShootingPosition.fresh()
+                .endTrajectory();
+
+        TrajectoryActionBuilder goingToGarden = beforeBlueGarden.fresh()
                 .setTangent(Math.toRadians(130))
-                .splineToLinearHeading(new Pose2d(blueGarden.x,blueGarden.y,Math.toRadians(90)), Math.toRadians(180));
+                .splineToLinearHeading(new Pose2d(blueGarden.x,blueGarden.y,Math.toRadians(90)), Math.toRadians(180))
+                .endTrajectory();
+
 
         TrajectoryActionBuilder collectToGarden = goingToGarden.fresh()
                 .setTangent(Math.toRadians(90))
-                .lineToY(collectToGardenY);
+                .lineToY(collectToGardenY)
+            .endTrajectory();
 
         TrajectoryActionBuilder blueGardenToAcrossField = goingToGarden.fresh()
                 .setTangent(Math.toRadians(315))
                 .splineTo(blueAcrossField, Math.toRadians(0))
                 //.splineToLinearHeading(new Pose2d(-35, -15, Math.toRadians(0)), Math.toRadians(0))
                 .endTrajectory();
+
+        TrajectoryActionBuilder blueToShooting2 = goingToGarden.fresh()
+
+                .endTrajectory();
+
 
         TrajectoryActionBuilder acrossFieldToBlueToPark = blueGardenToAcrossField.fresh()
                 .setTangent(0)
@@ -57,10 +71,14 @@ public final class AutoBlue extends LinearOpMode {
 
         // building traj
         Action blueToShootingAction = blueToShootingPosition.build();
+        Action beforeBlueGardenAction = beforeBlueGarden.build();
         Action goingToGardenAction = goingToGarden.build();
         Action collectToGardenAction = collectToGarden.build();
         Action blueGardenToAcrossFieldAction = blueGardenToAcrossField.build();
+        Action blueToShootingAction2 = blueToShooting2.build();
         Action acrossFieldToBlueToParkAction = acrossFieldToBlueToPark.build();
+
+
 
         // start opmode
         waitForStart();
@@ -71,13 +89,15 @@ public final class AutoBlue extends LinearOpMode {
                 blueToShootingAction,
                 r.shoot(),
                 new SleepAction(2),
+                    beforeBlueGardenAction,
                 goingToGardenAction, //add in extra shooting?
                 new SleepAction(2),
                 collectToGardenAction,
                 new SleepAction(2),
                 blueGardenToAcrossFieldAction,
-                new SleepAction(2)
-                //acrossFieldToBlueToParkAction
+                    blueToShootingAction2,
+                new SleepAction(2),
+                acrossFieldToBlueToParkAction
             )
         );
     }

@@ -1,6 +1,12 @@
 package com.example.meepmeeptesting;
 
+
+
+//import static jdk.internal.classfile.impl.DirectCodeBuilder.build;
+
+import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.noahbres.meepmeep.MeepMeep;
 import com.noahbres.meepmeep.roadrunner.DefaultBotBuilder;
@@ -25,8 +31,14 @@ public class RedAutonomous1 {
 
 
         Pose2d redStartingPosition = new Pose2d(60,-10,Math.toRadians(180));
-
         Pose2d blueStartingPosition = new Pose2d(-55,24.5,Math.toRadians(0));
+
+        Vector2d blueShootingPosition = new Vector2d(-32.5,43.5);
+        Vector2d beforeBlueGarden = new Vector2d (-65,45);//new Pose2d(-59, 63, Math.toRadians(180));
+        Vector2d blueGarden = new Vector2d(-65, 64);
+        double collectToGardenY = 50; // park with spline 315 tangent to 0 tangent then move to park in Yr
+        Vector2d blueAcrossField = new Vector2d(30, 60.5);
+        Vector2d blueToPark = new Vector2d(37, 65);
 
 
         RoadRunnerBotEntity myBot = new DefaultBotBuilder(meepMeep)
@@ -34,43 +46,31 @@ public class RedAutonomous1 {
                 .setConstraints(60, 60, Math.toRadians(180), Math.toRadians(180), 15)
                 .build();
 
-       // myBot.runAction(myBot.getDrive().actionBuilder(Path1)
-                //.lineToX(30) //Drive to __ location
-                //.strafeToLinearHeading(new Vector2d(30, -10), Math.toRadians(180))
-                //.waitSeconds(1)
-               // .setTangent(Math.toRadians(270))
-                //.splineToLinearHeading(new Pose2d(57, -60, Math.toRadians(0)), Math.toRadians(0))
-               // .strafeToLinearHeading(new Vector2d(57, -60), Math.toRadians(0))
-               // .strafeToLinearHeading(new Vector2d(-35, -40), Math.toRadians(90))
-                //.splineTo(new Vector2d(-35,-15), Math.toRadians(0))
-                //.strafeToLinearHeading(new Vector2d(-35, -15), Math.toRadians(0))
-                //.waitSeconds(.5)
-                //.setTangent(0)
-                //.splineTo(new Vector2d(-34,-62), Math.toRadians(270))
-               // .strafeToLinearHeading(new Vector2d(-35, -62),Math.toRadians(90))
-                //.build());
 
 
         myBot.runAction(myBot.getDrive().actionBuilder(blueStartingPosition)
-                //start at left wall blue side and shoot
-                .strafeToLinearHeading(new Vector2d(-32.5,43.5), Math.toRadians(310)) //drive to hive
-                .waitSeconds(1)
-                .setTangent(Math.toRadians(180))
-                //.splineToLinearHeading(new Pose2d(-59, 63, Math.toRadians(180)), Math.toRadians(180))
-                //.splineTo(new Vector2d(-59, 63), Math.toRadians(180))
-                .strafeToLinearHeading(new Vector2d(-59, 63), Math.toRadians(180)) //drive to the wall pick up
-                .strafeToLinearHeading(new Vector2d(45,40), Math.toRadians(180))
-                .strafeToLinearHeading(new Vector2d(40, 15), Math.toRadians(180))
-                .waitSeconds(.5)
-                //.splineTo(new Vector2d(37,65), Math.toRadians(270))
-                .strafeToLinearHeading(new Vector2d(37,65),Math.toRadians(270))//park at spot
+                 .setTangent(Math.toRadians(10))
+                 .strafeToLinearHeading(blueShootingPosition, Math.toRadians(310))
+                 .waitSeconds(1) //remove for time?
+                .strafeToLinearHeading(beforeBlueGarden, Math.toRadians(90))
+                .strafeToLinearHeading(blueGarden, Math.toRadians(90))
+                //.splineToLinearHeading(new Pose2d(-60, 56,Math.toRadians(90)), Math.toRadians(90))
+                .strafeToLinearHeading(new Vector2d(38, 38), Math.toRadians(180))
+                .strafeToLinearHeading(new Vector2d(38, 15), Math.toRadians(180))
+                .strafeToLinearHeading(new Vector2d(38, 62), Math.toRadians(0))
                 .build());
 
 
 
 
 
-        if (img != null) {
+
+
+
+
+
+
+        ;if (img != null) {
             meepMeep.setBackground(img);
         }
         meepMeep.setDarkMode(true)
