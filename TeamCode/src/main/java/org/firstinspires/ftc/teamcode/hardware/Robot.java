@@ -22,17 +22,36 @@ import org.firstinspires.ftc.teamcode.MecanumDrive;
 
 public class Robot {
 
+    /**
+     * CHub
+     * Motors
+     * 0 rightBack
+     * 1 leftBack
+     * 2 rightFront
+     * 3 leftFront
+     *
+     * Servos
+     * 0 ShooterGate
+     * 1
+     * 2
+     * 3
+     * 4
+     * 5
+     *
+     * ExHub
+     * Motors
+     * 0
+     * 1 intake
+     * 2 Outtake
+     * 3
+     *
+     */
+
     public MecanumDrive driveTrain;
     public static Outtake outtake;
     public Intake intake;
 
-
-        LED frontLED_red;
-        LED frontLED_green;
-
     public Robot(HardwareMap hwm,Pose2d pose){
-        //frontLED_green = hwm.get(LED.class, "front_led_green");
-        //frontLED_red = hwm.get(LED.class, "front_led_red");
         intake = new Intake(hwm);
         outtake = new Outtake(hwm);
         driveTrain = new MecanumDrive(hwm,pose);
@@ -53,14 +72,6 @@ public class Robot {
     public void shooterGate(boolean button){
         outtake.setShooterGate(button);
     }
-    /*
-    public void turnOnYellowIndictors(){
-        frontLED_green.on();
-        frontLED_red.on();
-
-    }
-
-     */
 
     public void driveRobot(double drive, double strafe, double turn){
         driveTrain.setDrivePowers(new PoseVelocity2d(
