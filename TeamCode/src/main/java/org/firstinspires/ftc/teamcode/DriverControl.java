@@ -38,13 +38,22 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.hardware.Robot;
+
+import java.util.List;
 
 @TeleOp(name = "Driver Control", group = "Concept")
 @Config
@@ -65,14 +74,32 @@ public class DriverControl extends OpMode{
      * RightTrigger - shoot
      * LeftTrigger - toggle intake
      */
-
+    private Limelight3A limelight;
+    private IMU imu;
   private ElapsedTime runtime = new ElapsedTime();
   public Robot r = null;
+
+  double Tx = 0;
+  public static double kT = 0.025;
+  double Ta = 0;
+  public static double kA = 0;
+  public static double kD = 0;
+  double Distance = 0;
+  double Slope = 0;
+  double Intercept = 0;
+
   @Override
   public void init() {
       telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
       r = new Robot(hardwareMap,new Pose2d(0,0,0));
       telemetry.addData("Status","Initialized");
+      limelight = hardwareMap.get(Limelight3A.class, "Limelight");
+      limelight.pipelineSwitch(3); // april tags pipeline 3 = #38-41 pipeline
+      imu = hardwareMap.get(IMU.class, "imu");
+      telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+      RevHubOrientationOnRobot revHubOrientationOnRobot = new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
+              RevHubOrientationOnRobot.UsbFacingDirection.UP);
+      imu.initialize(new IMU.Parameters(revHubOrientationOnRobot));
   }
 
   @Override
@@ -82,12 +109,39 @@ public class DriverControl extends OpMode{
   @Override
   public void start() {
     runtime.reset();
-
+    limelight.start();
   }
 
   @Override
   public void loop() {
+      YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
+      limelight.updateRobotOrientation(orientation.getYaw());
+      LLResult llResult = limelight.getLatestResult();
+      List<LLResultTypes.FiducialResult> fiducialResults = llResult.getFiducialResults();
+      for (LLResultTypes.FiducialResult fr : fiducialResults) {
+          telemetry.addData("Fiducial", "ID: %d", fr.getFiducialId());
+          if (fr.getFiducialId() == 34 || fr.getFiducialId() == 33) { //RED ONLY SO FAR
+              Tx = fr.getTargetXDegrees(); //DO WE NEED TO SET Tx = 0 if we do not see a result.
+              Ta = fr.getTargetYDegrees();
+          }
+          else{
+              Tx = 0;
+              Ta = 0;
+          }
+      }
+      if(llResult != null && llResult.isValid()) {
+          Pose3D botPose = llResult.getBotpose_MT2();
+          telemetry.addData("Tx", llResult.getTx());
+          //telemetry.addData("Ty", llResult.getTy());
+          telemetry.addData("Tx * kT", Tx * kT);
+          telemetry.addData("Target Area", llResult.getTa());
+          telemetry.addData("Ta * kA", Ta * kA);
+          telemetry.addData("kD", kD);
+          //telemetry.addData("BotPose", botPose.toString());
+          //telemetry.addData("Yaw", botPose.getOrientation().getYaw());
+      }
     telemetry.addData("Status", "Run Time: " + runtime.toString());
+    Distance = getEstimatedDistance(Ta);
     boolean intakePower = gamepad2.leftTriggerWasPressed();
     boolean intakeDirection = gamepad2.leftBumperWasPressed();
     double drive = gamepad1.left_stick_y;
@@ -102,8 +156,15 @@ public class DriverControl extends OpMode{
     if (gamepad2.b){
         r.turnOffShooter();
     }
-
-    r.driveRobot(drive, strafe, turn);
+    if (gamepad1.a){
+          r.driveRobot(Distance * kD, 0, Tx * kT);
+      }
+    else if (gamepad1.b){
+        r.driveRobot(drive,0,Tx *kT);
+    }
+    else {
+        r.driveRobot(drive, strafe, turn);
+    }
     r.setIntakeState(intaking, shooting);
     //TODO Check if this behaves properly.  Might need a different condition for shooting
     r.toggleIntakeDirection(intakeDirection);
@@ -116,6 +177,7 @@ public class DriverControl extends OpMode{
     telemetry.addData("shooter vel: ", r.outtake.outtake.getVelocity());
     telemetry.addData("Status", "Run Time" + runtime.toString());
 
+
     PIDFCoefficients pidf = r.outtake.outtake.getPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
       telemetry.addData("P,I,D,F (orig)", "%.04f, %.04f, %.04f, %.04f",
@@ -127,4 +189,8 @@ public class DriverControl extends OpMode{
   public void stop() {
 
   }
+    double getEstimatedDistance(double Ta){
+      return Slope  * Ta + Intercept;
+    }
+  
 }
