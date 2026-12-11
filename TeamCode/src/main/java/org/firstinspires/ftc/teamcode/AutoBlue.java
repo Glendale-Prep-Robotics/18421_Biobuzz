@@ -25,7 +25,7 @@ public final class AutoBlue extends LinearOpMode {
     Vector2d blueGarden = new Vector2d(-65, 64);
     double collectToGardenY = 86.5; // park with spline 315 tangent to 0 tangent then move to park in Yr
     Vector2d blueAcrossField = new Vector2d(38, 38);
-    Vector2d blueToShootingAction2 = new Vector2d(38,15);
+    Vector2d blueToShooting2 = new Vector2d(38,15);
     Vector2d blueToPark = new Vector2d(38, 62);
 
     Robot r;
@@ -43,10 +43,12 @@ public final class AutoBlue extends LinearOpMode {
                 .waitSeconds(1) //remove for time?
                 .endTrajectory();
 
-        TrajectoryActionBuilder beforeBlueGarden =blueToShootingPosition.fresh()
+        TrajectoryActionBuilder approachingBlueGarden =blueToShootingPosition.fresh()
+                .setTangent(315)
+                .splineTo(beforeBlueGarden,Math.toRadians(180))
                 .endTrajectory();
 
-        TrajectoryActionBuilder goingToGarden = beforeBlueGarden.fresh()
+        TrajectoryActionBuilder goingToGarden = approachingBlueGarden.fresh()
                 .setTangent(Math.toRadians(130))
                 .splineToLinearHeading(new Pose2d(blueGarden.x,blueGarden.y,Math.toRadians(90)), Math.toRadians(180))
                 .endTrajectory();
@@ -57,29 +59,30 @@ public final class AutoBlue extends LinearOpMode {
                 .lineToY(collectToGardenY)
             .endTrajectory();
 
-        TrajectoryActionBuilder blueGardenToAcrossField = goingToGarden.fresh()
+        TrajectoryActionBuilder blueGardenToAcrossField = collectToGarden.fresh()
                 .setTangent(Math.toRadians(315))
                 .splineTo(blueAcrossField, Math.toRadians(0))
                 //.splineToLinearHeading(new Pose2d(-35, -15, Math.toRadians(0)), Math.toRadians(0))
                 .endTrajectory();
 
-        TrajectoryActionBuilder blueToShooting2 = goingToGarden.fresh()
-
+        TrajectoryActionBuilder blueShooting2 = blueGardenToAcrossField.fresh()
+                .setTangent(Math.toRadians(180))
+                .splineTo(blueToShooting2,Math.toRadians(180))
                 .endTrajectory();
 
 
-        TrajectoryActionBuilder acrossFieldToBlueToPark = blueGardenToAcrossField.fresh()
+        TrajectoryActionBuilder acrossFieldToBlueToPark = blueShooting2.fresh()
                 .setTangent(0)
                 .splineTo(blueToPark, Math.toRadians(270))
                 .endTrajectory();
 
         // building traj
         Action blueToShootingAction = blueToShootingPosition.build();
-        Action beforeBlueGardenAction = beforeBlueGarden.build();
+        Action beforeBlueGardenAction = approachingBlueGarden.build();
         Action goingToGardenAction = goingToGarden.build();
         Action collectToGardenAction = collectToGarden.build();
         Action blueGardenToAcrossFieldAction = blueGardenToAcrossField.build();
-        Action blueToShootingAction2 = blueToShooting2.build();
+        Action blueToShootingAction2 = blueShooting2.build();
         Action acrossFieldToBlueToParkAction = acrossFieldToBlueToPark.build();
 
 
