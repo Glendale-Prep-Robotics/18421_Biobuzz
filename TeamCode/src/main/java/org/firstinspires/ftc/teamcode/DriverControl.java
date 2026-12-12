@@ -79,6 +79,7 @@ public class DriverControl extends OpMode{
   private ElapsedTime runtime = new ElapsedTime();
   public Robot r = null;
 
+  public static double SLOW_DRIVING_FACTOR = 2.0;
   double Tx = 0;
   public static double kT = 0.025;
   double Ta = 0;
@@ -110,6 +111,7 @@ public class DriverControl extends OpMode{
   public void start() {
     runtime.reset();
     limelight.start();
+    r.turnOnShooter();
   }
 
   @Override
@@ -156,15 +158,19 @@ public class DriverControl extends OpMode{
     if (gamepad2.b){
         r.turnOffShooter();
     }
+
+    //Driving!
     if (gamepad1.a){
           r.driveRobot(Distance * kD, 0, Tx * kT);
       }
     else if (gamepad1.b){
-        r.driveRobot(drive,0,Tx *kT);
+        r.driveRobot(drive/SLOW_DRIVING_FACTOR,0,Tx *kT);
     }
     else {
         r.driveRobot(drive, strafe, turn);
     }
+    //NOT DRIVING
+
     r.setIntakeState(intaking, shooting);
     //TODO Check if this behaves properly.  Might need a different condition for shooting
     r.toggleIntakeDirection(intakeDirection);
